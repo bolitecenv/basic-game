@@ -3,507 +3,525 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ポケコン BASIC ゲーム</title>
+  <title>落ちないゲーム</title>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
 
     body {
-      background: #1a1a1a;
+      background: #111;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       min-height: 100vh;
       font-family: 'Courier New', monospace;
-      color: #33ff33;
     }
 
     #device {
-      background: #2a2a2a;
-      border: 3px solid #555;
-      border-radius: 12px;
-      padding: 20px;
-      box-shadow: 0 0 30px rgba(0,0,0,0.8);
+      background: #2c2c2c;
+      border: 4px solid #444;
+      border-radius: 14px;
+      padding: 18px 22px 14px;
+      box-shadow: 0 0 40px rgba(0,0,0,0.9), inset 0 2px 4px rgba(255,255,255,0.05);
     }
 
-    #label {
+    #brand {
       text-align: center;
-      font-size: 11px;
-      color: #888;
-      margin-bottom: 8px;
-      letter-spacing: 3px;
+      font-size: 9px;
+      color: #666;
+      letter-spacing: 4px;
+      margin-bottom: 6px;
       text-transform: uppercase;
     }
 
-    #screen-frame {
-      background: #0d1f0d;
-      border: 2px solid #333;
-      border-radius: 4px;
-      padding: 12px;
-      box-shadow: inset 0 0 20px rgba(0,0,0,0.5);
+    #screen-bezel {
+      background: #1a2a1a;
+      border: 2px solid #222;
+      border-radius: 6px;
+      padding: 10px;
+      box-shadow: inset 0 0 16px rgba(0,0,0,0.7);
     }
 
-    #screen {
-      display: grid;
-      grid-template-columns: repeat(20, 20px);
-      grid-template-rows: repeat(16, 20px);
-      gap: 1px;
-      background: #0a1a0a;
+    canvas {
+      display: block;
+      image-rendering: pixelated;
     }
 
-    .cell {
-      width: 20px;
-      height: 20px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 14px;
-      font-family: 'Courier New', monospace;
-      color: #22cc22;
-      text-shadow: 0 0 4px #33ff33;
-    }
-
-    .cell.bright {
-      color: #55ff55;
-      text-shadow: 0 0 6px #55ff55;
-    }
-
-    .cell.player { color: #88ff88; text-shadow: 0 0 8px #88ff88; }
-    .cell.enemy  { color: #ff4444; text-shadow: 0 0 6px #ff4444; }
-    .cell.bullet { color: #ffff44; text-shadow: 0 0 6px #ffff44; }
-    .cell.wall   { color: #225522; text-shadow: none; }
-    .cell.star   { color: #114411; text-shadow: none; }
-    .cell.explosion { color: #ffaa00; text-shadow: 0 0 8px #ffaa00; }
-
-    #info-bar {
+    #hud {
       display: flex;
       justify-content: space-between;
-      margin-top: 8px;
-      font-size: 12px;
-      color: #22cc22;
-      text-shadow: 0 0 4px #33ff33;
+      margin-top: 6px;
+      font-size: 11px;
+      color: #3a3;
+      text-shadow: 0 0 5px #3f3;
       padding: 0 2px;
     }
 
-    #controls {
-      margin-top: 16px;
+    #controls-hint {
+      margin-top: 12px;
       text-align: center;
       font-size: 10px;
       color: #555;
     }
 
-    #controls span {
-      display: inline-block;
+    #controls-hint span {
       background: #333;
       border: 1px solid #555;
       border-radius: 3px;
-      padding: 2px 6px;
+      padding: 1px 6px;
       margin: 2px;
-    }
-
-    #overlay {
-      position: absolute;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      background: rgba(0,20,0,0.85);
-      border: 1px solid #33ff33;
-      border-radius: 4px;
-      padding: 20px 30px;
-      pointer-events: none;
-    }
-
-    #overlay h2 {
-      font-size: 18px;
-      color: #55ff55;
-      text-shadow: 0 0 10px #55ff55;
-      margin-bottom: 10px;
-    }
-
-    #overlay p {
-      font-size: 12px;
-      color: #33cc33;
-      margin: 4px 0;
-    }
-
-    #screen-wrap {
-      position: relative;
-      display: inline-block;
-    }
-
-    .blink {
-      animation: blink 1s step-end infinite;
-    }
-
-    @keyframes blink {
-      50% { opacity: 0; }
     }
   </style>
 </head>
 <body>
-  <div id="device">
-    <div id="label">POCKET COMPUTER — BASIC GAME</div>
-    <div id="screen-frame">
-      <div id="screen-wrap">
-        <div id="screen"></div>
-        <div id="overlay">
-          <h2>★ SPACE WAR ★</h2>
-          <p>← → : 移動</p>
-          <p>スペース : 発射</p>
-          <p class="blink">— PUSH ENTER —</p>
-        </div>
-      </div>
-    </div>
-    <div id="info-bar">
-      <span id="score-display">SCORE: 0</span>
-      <span id="level-display">LV: 1</span>
-      <span id="lives-display">LIFE: ♥♥♥</span>
-    </div>
-    <div id="controls">
-      <span>←</span><span>→</span> 移動 &nbsp;
-      <span>SPACE</span> 撃つ &nbsp;
-      <span>ENTER</span> スタート
-    </div>
+<div id="device">
+  <div id="brand">POCKET COMPUTER</div>
+  <div id="screen-bezel">
+    <canvas id="c" width="400" height="200"></canvas>
   </div>
+  <div id="hud">
+    <span id="s-score">SCORE: 0</span>
+    <span id="s-hi">HI: 0</span>
+    <span id="s-lives">LIFE: ♥♥♥</span>
+  </div>
+  <div id="controls-hint">
+    <span>← →</span> 移動 &nbsp; <span>↑</span>/<span>SPACE</span> ジャンプ &nbsp; <span>ENTER</span> スタート
+  </div>
+</div>
 
-  <script>
-    const COLS = 20;
-    const ROWS = 16;
+<script>
+const canvas = document.getElementById('c');
+const ctx    = canvas.getContext('2d');
+const W = canvas.width;
+const H = canvas.height;
 
-    const EMPTY    = 0;
-    const WALL     = 1;
-    const PLAYER   = 2;
-    const BULLET   = 3;
-    const ENEMY    = 4;
-    const STAR     = 5;
-    const EXPLOSION = 6;
+// --- palette (LCD green) ---
+const C_BG     = '#0d1f0d';
+const C_DIM    = '#1a3a1a';
+const C_MID    = '#2a6a2a';
+const C_LIT    = '#44cc44';
+const C_BRIGHT = '#77ff77';
+const C_WARN   = '#ffcc00';
+const C_DEAD   = '#ff4444';
 
-    const CHARS = {
-      [EMPTY]:     ' ',
-      [WALL]:      '█',
-      [PLAYER]:    'A',
-      [BULLET]:    '|',
-      [ENEMY]:     'V',
-      [STAR]:      '.',
-      [EXPLOSION]: '*',
-    };
+// --- game constants ---
+const TILE  = 20;          // pixel size of one cell
+const COLS  = W / TILE;    // 20
+const ROWS  = H / TILE;    // 10
 
-    const CSS_CLASS = {
-      [EMPTY]:     '',
-      [WALL]:      'wall',
-      [PLAYER]:    'player',
-      [BULLET]:    'bullet',
-      [ENEMY]:     'enemy',
-      [STAR]:      'star',
-      [EXPLOSION]: 'explosion',
-    };
+const GROUND_ROW = ROWS - 2;   // row where floor tiles sit (row 8 of 0-9)
+const PLAYER_COL = 3;
 
-    let grid = [];
-    let cells = [];
-    let playerX = 10;
-    let bullets = [];
-    let enemies = [];
-    let explosions = [];
-    let score = 0;
-    let lives = 3;
-    let level = 1;
-    let state = 'title'; // title | play | gameover
-    let frameCount = 0;
-    let enemySpeed = 40;
-    let stars = [];
+const GRAVITY    = 0.55;
+const JUMP_VEL   = -9.5;
+const FLOOR_Y    = GROUND_ROW * TILE;  // pixel y of floor top
 
-    function initScreen() {
-      const screen = document.getElementById('screen');
-      screen.innerHTML = '';
-      cells = [];
-      grid = [];
-      for (let r = 0; r < ROWS; r++) {
-        grid.push(new Array(COLS).fill(EMPTY));
-        cells.push([]);
-        for (let c = 0; c < COLS; c++) {
-          const div = document.createElement('div');
-          div.className = 'cell';
-          screen.appendChild(div);
-          cells[r].push(div);
-        }
-      }
+// --- state ---
+let hi = 0;
+let state = 'title';  // title | play | dead | gameover
+
+// --- per-run state ---
+let score, lives, speed, frameCount, deathTimer;
+let playerY, velY, onGround, jumping;
+let floor;       // array of booleans: floor[col] = true means solid, false = gap
+let scrollX;     // sub-tile scroll offset (pixels)
+let gapTimer;    // frames until next forced gap
+let particles;
+
+function resetRun() {
+  score      = 0;
+  speed      = 2.5;
+  frameCount = 0;
+  deathTimer = 0;
+  playerY    = FLOOR_Y - TILE;
+  velY       = 0;
+  onGround   = true;
+  jumping    = false;
+  scrollX    = 0;
+  gapTimer   = 30;
+  particles  = [];
+
+  // build initial floor: all solid for first COLS cols
+  floor = [];
+  for (let i = 0; i < COLS + 4; i++) floor.push(true);
+
+  updateHUD();
+}
+
+// --- input ---
+const keys = {};
+document.addEventListener('keydown', e => {
+  if (!keys[e.code]) {
+    keys[e.code] = true;
+    handlePress(e.code);
+  }
+  if (['Space','ArrowUp','ArrowLeft','ArrowRight'].includes(e.code)) e.preventDefault();
+});
+document.addEventListener('keyup', e => { keys[e.code] = false; });
+
+function handlePress(code) {
+  if (code === 'Enter') {
+    if (state === 'title' || state === 'gameover') startGame();
+    return;
+  }
+  if (state !== 'play') return;
+  if ((code === 'Space' || code === 'ArrowUp') && onGround) {
+    velY    = JUMP_VEL;
+    onGround = false;
+    jumping  = true;
+  }
+}
+
+function startGame() {
+  lives = 3;
+  resetRun();
+  state = 'play';
+}
+
+// --- floor generation ---
+function extendFloor() {
+  // pop front, push one tile to back
+  floor.shift();
+
+  gapTimer--;
+  let solid = true;
+
+  if (gapTimer <= 0) {
+    // randomly decide gap length (1-3 tiles)
+    const gap = 1 + Math.floor(Math.random() * Math.min(3, 1 + score / 400));
+    // schedule: we'll push `gap` falses then reset timer
+    solid = false;
+    gapTimer = gap === 1 ? 1 : gap;  // handled by a queue below
+  }
+
+  floor.push(solid);
+}
+
+// simpler: track a gap queue separately
+let gapQueue = 0;  // remaining gap tiles to push
+
+function extendFloor2() {
+  floor.shift();
+  if (gapQueue > 0) {
+    floor.push(false);
+    gapQueue--;
+  } else {
+    gapTimer--;
+    if (gapTimer <= 0) {
+      const maxGap = Math.min(3, 1 + Math.floor(score / 500));
+      gapQueue = 1 + Math.floor(Math.random() * maxGap);
+      // random spacing before next gap (decreases with score)
+      const minSpace = Math.max(4, 14 - Math.floor(score / 300));
+      gapTimer = minSpace + Math.floor(Math.random() * 6);
+      floor.push(false);
+      gapQueue--;
+    } else {
+      floor.push(true);
     }
+  }
+}
 
-    function setCell(r, c, type) {
-      if (r < 0 || r >= ROWS || c < 0 || c >= COLS) return;
-      grid[r][c] = type;
-    }
-
-    function clearGrid() {
-      for (let r = 0; r < ROWS; r++)
-        for (let c = 0; c < COLS; c++)
-          grid[r][c] = EMPTY;
-    }
-
-    function renderGrid() {
-      for (let r = 0; r < ROWS; r++) {
-        for (let c = 0; c < COLS; c++) {
-          const t = grid[r][c];
-          const cell = cells[r][c];
-          cell.textContent = CHARS[t] ?? ' ';
-          cell.className = 'cell ' + (CSS_CLASS[t] ?? '');
-        }
-      }
-    }
-
-    function initGame() {
-      score = 0;
-      lives = 3;
-      level = 1;
-      frameCount = 0;
-      enemySpeed = 40;
-      playerX = Math.floor(COLS / 2);
-      bullets = [];
-      explosions = [];
-      spawnEnemyWave();
-      generateStars();
-      updateHUD();
-    }
-
-    function generateStars() {
-      stars = [];
-      for (let i = 0; i < 15; i++) {
-        stars.push({
-          r: Math.floor(Math.random() * (ROWS - 2)) + 1,
-          c: Math.floor(Math.random() * COLS),
-        });
-      }
-    }
-
-    function spawnEnemyWave() {
-      enemies = [];
-      const rows = Math.min(2 + Math.floor((level - 1) / 2), 4);
-      const cols = Math.min(5 + level, 9);
-      const startC = Math.floor((COLS - cols * 2) / 2);
-      for (let r = 0; r < rows; r++) {
-        for (let c = 0; c < cols; c++) {
-          enemies.push({ r: r + 1, c: startC + c * 2, dir: 1, alive: true });
-        }
-      }
-    }
-
-    function updateHUD() {
-      document.getElementById('score-display').textContent = 'SCORE: ' + score;
-      document.getElementById('level-display').textContent = 'LV: ' + level;
-      const hearts = '♥'.repeat(lives) + '♡'.repeat(Math.max(0, 3 - lives));
-      document.getElementById('lives-display').textContent = 'LIFE: ' + hearts;
-    }
-
-    function gameStep() {
-      if (state !== 'play') return;
-      frameCount++;
-
-      clearGrid();
-
-      // Stars (background)
-      for (const s of stars) {
-        setCell(s.r, s.c, STAR);
-      }
-
-      // Scroll stars occasionally
-      if (frameCount % 8 === 0) {
-        for (const s of stars) {
-          s.r++;
-          if (s.r >= ROWS - 1) {
-            s.r = 1;
-            s.c = Math.floor(Math.random() * COLS);
-          }
-        }
-      }
-
-      // Move enemies
-      if (frameCount % enemySpeed === 0) {
-        let hitWall = false;
-        for (const e of enemies) {
-          if (!e.alive) continue;
-          e.c += e.dir;
-          if (e.c <= 0 || e.c >= COLS - 1) hitWall = true;
-        }
-        if (hitWall) {
-          for (const e of enemies) {
-            e.dir *= -1;
-            e.r++;
-          }
-        }
-      }
-
-      // Move bullets up
-      if (frameCount % 2 === 0) {
-        for (const b of bullets) {
-          b.r--;
-        }
-        bullets = bullets.filter(b => b.r >= 0);
-      }
-
-      // Tick explosions
-      explosions = explosions.filter(ex => {
-        ex.ttl--;
-        return ex.ttl > 0;
-      });
-
-      // Collision: bullet vs enemy
-      for (const b of bullets) {
-        for (const e of enemies) {
-          if (!e.alive) continue;
-          if (b.r === e.r && b.c === e.c) {
-            e.alive = false;
-            b.r = -1; // mark for removal
-            explosions.push({ r: e.r, c: e.c, ttl: 6 });
-            score += 10 * level;
-            updateHUD();
-          }
-        }
-      }
-      bullets = bullets.filter(b => b.r >= 0);
-
-      // Enemy reached bottom — player hit
-      for (const e of enemies) {
-        if (!e.alive) continue;
-        if (e.r >= ROWS - 1) {
-          lives--;
-          explosions.push({ r: ROWS - 1, c: playerX, ttl: 10 });
-          e.alive = false;
-          updateHUD();
-          if (lives <= 0) {
-            state = 'gameover';
-            showOverlay('GAME OVER', `SCORE: ${score}`, 'ENTER でもう一度');
-            return;
-          }
-        }
-      }
-
-      // Enemy touches player
-      for (const e of enemies) {
-        if (!e.alive) continue;
-        if (e.r === ROWS - 1 && e.c === playerX) {
-          lives--;
-          explosions.push({ r: ROWS - 1, c: playerX, ttl: 10 });
-          e.alive = false;
-          updateHUD();
-          if (lives <= 0) {
-            state = 'gameover';
-            showOverlay('GAME OVER', `SCORE: ${score}`, 'ENTER でもう一度');
-            return;
-          }
-        }
-      }
-
-      // All enemies dead → next level
-      const aliveEnemies = enemies.filter(e => e.alive);
-      if (aliveEnemies.length === 0) {
-        level++;
-        enemySpeed = Math.max(10, 40 - level * 3);
-        spawnEnemyWave();
-        updateHUD();
-      }
-
-      // Draw explosions
-      for (const ex of explosions) {
-        setCell(ex.r, ex.c, EXPLOSION);
-      }
-
-      // Draw enemies
-      for (const e of enemies) {
-        if (e.alive) setCell(e.r, e.c, ENEMY);
-      }
-
-      // Draw bullets
-      for (const b of bullets) {
-        setCell(b.r, b.c, BULLET);
-      }
-
-      // Bottom wall
-      for (let c = 0; c < COLS; c++) {
-        setCell(ROWS - 1, c, WALL);
-      }
-
-      // Draw player
-      setCell(ROWS - 1, playerX, PLAYER);
-
-      renderGrid();
-    }
-
-    function showOverlay(title, sub1, sub2) {
-      const ov = document.getElementById('overlay');
-      ov.innerHTML = `
-        <h2>${title}</h2>
-        <p>${sub1 || ''}</p>
-        <p class="blink">${sub2 || '— PUSH ENTER —'}</p>
-      `;
-      ov.style.display = 'flex';
-    }
-
-    function hideOverlay() {
-      document.getElementById('overlay').style.display = 'none';
-    }
-
-    const keys = {};
-    let lastShot = 0;
-
-    document.addEventListener('keydown', e => {
-      keys[e.code] = true;
-
-      if (e.code === 'Enter') {
-        if (state === 'title' || state === 'gameover') {
-          initGame();
-          hideOverlay();
-          state = 'play';
-        }
-        e.preventDefault();
-      }
-
-      if (e.code === 'Space' && state === 'play') {
-        const now = Date.now();
-        if (now - lastShot > 300) {
-          bullets.push({ r: ROWS - 2, c: playerX });
-          lastShot = now;
-        }
-        e.preventDefault();
-      }
-
-      if (e.code === 'ArrowLeft' && state === 'play') {
-        playerX = Math.max(0, playerX - 1);
-        e.preventDefault();
-      }
-      if (e.code === 'ArrowRight' && state === 'play') {
-        playerX = Math.min(COLS - 1, playerX + 1);
-        e.preventDefault();
-      }
+// --- particles ---
+function spawnDust(x, y) {
+  for (let i = 0; i < 5; i++) {
+    particles.push({
+      x, y,
+      vx: (Math.random() - 0.5) * 3,
+      vy: -Math.random() * 3,
+      life: 15 + Math.floor(Math.random() * 10),
+      max: 25,
     });
+  }
+}
 
-    document.addEventListener('keyup', e => {
-      keys[e.code] = false;
+function spawnDeathParticles(x, y) {
+  for (let i = 0; i < 18; i++) {
+    const ang = (i / 18) * Math.PI * 2;
+    particles.push({
+      x, y,
+      vx: Math.cos(ang) * (1 + Math.random() * 3),
+      vy: Math.sin(ang) * (1 + Math.random() * 3) - 2,
+      life: 30,
+      max: 30,
+      death: true,
     });
+  }
+}
 
-    // Touch / button controls for mobile
-    let touchInterval = null;
+// --- physics ---
+function physicsStep() {
+  // horizontal: player fixed at PLAYER_COL * TILE, world scrolls
+  // vertical: gravity
+  velY += GRAVITY;
+  playerY += velY;
 
-    function addTouchControl(id, action) {
-      const el = document.getElementById(id);
-      if (!el) return;
-      el.addEventListener('pointerdown', () => {
-        action();
-        touchInterval = setInterval(action, 120);
-      });
-      el.addEventListener('pointerup', () => clearInterval(touchInterval));
-      el.addEventListener('pointerleave', () => clearInterval(touchInterval));
-    }
+  // floor collision: check the tile the player's feet are on
+  const footX  = PLAYER_COL * TILE + TILE / 2;
+  const colIdx = Math.floor((footX + scrollX) / TILE);
 
-    initScreen();
+  const solidBelow = colIdx >= 0 && colIdx < floor.length && floor[colIdx];
+  const atFloor    = playerY >= FLOOR_Y - TILE;
 
-    // Draw initial stars on title screen
-    generateStars();
-    clearGrid();
-    for (const s of stars) setCell(s.r, s.c, STAR);
-    renderGrid();
+  if (solidBelow && atFloor && velY >= 0) {
+    playerY  = FLOOR_Y - TILE;
+    velY     = 0;
+    onGround = true;
+    jumping  = false;
+  } else if (!solidBelow && atFloor) {
+    // over a gap while at floor level → start falling
+    onGround = false;
+  } else {
+    onGround = false;
+  }
 
-    setInterval(gameStep, 50);
-  </script>
+  // fell below screen → die
+  if (playerY > H + TILE) {
+    die();
+  }
+
+  // hit ceiling
+  if (playerY < 0) {
+    playerY = 0;
+    velY = 0;
+  }
+}
+
+function die() {
+  if (state !== 'play') return;
+  spawnDeathParticles(PLAYER_COL * TILE + TILE / 2, playerY + TILE / 2);
+  lives--;
+  if (lives <= 0) {
+    if (score > hi) hi = score;
+    state    = 'dead';
+    deathTimer = 80;
+  } else {
+    // respawn
+    playerY  = FLOOR_Y - TILE;
+    velY     = 0;
+    onGround = true;
+    // fill next few tiles with solid floor so respawn is safe
+    for (let i = 0; i < 6 && i < floor.length; i++) floor[i] = true;
+    gapTimer  = 25;
+    gapQueue  = 0;
+  }
+  updateHUD();
+}
+
+// --- update ---
+function update() {
+  if (state !== 'play' && state !== 'dead') return;
+
+  frameCount++;
+
+  if (state === 'dead') {
+    deathTimer--;
+    tickParticles();
+    if (deathTimer <= 0) state = 'gameover';
+    return;
+  }
+
+  // scroll world
+  scrollX += speed;
+  if (scrollX >= TILE) {
+    scrollX -= TILE;
+    extendFloor2();
+  }
+
+  // increase speed
+  speed = 2.5 + score / 800;
+
+  // score
+  if (frameCount % 6 === 0) {
+    score++;
+    if (score > hi) hi = score;
+    updateHUD();
+  }
+
+  physicsStep();
+  tickParticles();
+}
+
+function tickParticles() {
+  for (const p of particles) {
+    p.x += p.vx;
+    p.y += p.vy;
+    p.vy += 0.2;
+    p.life--;
+  }
+  particles = particles.filter(p => p.life > 0);
+}
+
+// --- draw ---
+function drawBg() {
+  ctx.fillStyle = C_BG;
+  ctx.fillRect(0, 0, W, H);
+
+  // scanline effect
+  ctx.fillStyle = 'rgba(0,0,0,0.08)';
+  for (let y = 0; y < H; y += 2) {
+    ctx.fillRect(0, y, W, 1);
+  }
+}
+
+function drawFloor() {
+  for (let i = 0; i < floor.length; i++) {
+    if (!floor[i]) continue;
+    const x = i * TILE - scrollX;
+    if (x + TILE < 0 || x > W) continue;
+
+    // main tile
+    ctx.fillStyle = C_MID;
+    ctx.fillRect(x, FLOOR_Y, TILE - 1, TILE);
+
+    // top highlight
+    ctx.fillStyle = C_LIT;
+    ctx.fillRect(x, FLOOR_Y, TILE - 1, 3);
+
+    // inner pattern
+    ctx.fillStyle = C_DIM;
+    ctx.fillRect(x + 2, FLOOR_Y + 5, TILE - 5, 2);
+    ctx.fillRect(x + 2, FLOOR_Y + 10, TILE - 5, 2);
+  }
+}
+
+function drawPlayer() {
+  const px = PLAYER_COL * TILE;
+  const py = Math.round(playerY);
+
+  const alive = state !== 'dead' || deathTimer > 40;
+  if (!alive) return;
+
+  const blink = state === 'dead' ? (Math.floor(deathTimer / 5) % 2 === 0) : true;
+  if (!blink) return;
+
+  ctx.fillStyle = C_BRIGHT;
+  // head
+  ctx.fillRect(px + 5, py,     TILE - 10, 6);
+  // body
+  ctx.fillRect(px + 4, py + 7, TILE - 8,  7);
+  // legs (animated)
+  const leg = onGround ? (Math.floor(frameCount / 5) % 2) : 0;
+  ctx.fillRect(px + 4,         py + 15, 4, 5 + (leg ? 2 : 0));
+  ctx.fillRect(px + TILE - 8,  py + 15, 4, 5 + (leg ? 0 : 2));
+  // arms
+  ctx.fillRect(px + 1, py + 8, 3, 4);
+  ctx.fillRect(px + TILE - 4, py + 8, 3, 4);
+}
+
+function drawParticles() {
+  for (const p of particles) {
+    const a = p.life / p.max;
+    ctx.globalAlpha = a;
+    ctx.fillStyle = p.death ? C_WARN : C_LIT;
+    ctx.fillRect(p.x - 2, p.y - 2, 4, 4);
+  }
+  ctx.globalAlpha = 1;
+}
+
+function drawTitle() {
+  drawBg();
+  // fake floor
+  ctx.fillStyle = C_MID;
+  ctx.fillRect(0, FLOOR_Y, W, TILE);
+  ctx.fillStyle = C_LIT;
+  ctx.fillRect(0, FLOOR_Y, W, 3);
+
+  ctx.textAlign = 'center';
+  ctx.font = 'bold 28px "Courier New"';
+  ctx.fillStyle = C_BRIGHT;
+  ctx.shadowColor = C_LIT;
+  ctx.shadowBlur = 10;
+  ctx.fillText('落ちないゲーム', W / 2, H / 2 - 20);
+  ctx.shadowBlur = 0;
+
+  ctx.font = '12px "Courier New"';
+  ctx.fillStyle = C_MID;
+  const blink = Math.floor(Date.now() / 500) % 2 === 0;
+  if (blink) {
+    ctx.fillStyle = C_LIT;
+    ctx.fillText('ENTER キーでスタート', W / 2, H / 2 + 10);
+  }
+
+  ctx.font = '10px "Courier New"';
+  ctx.fillStyle = C_DIM;
+  ctx.fillText('← → 移動  ↑/SPACE ジャンプ', W / 2, H / 2 + 32);
+}
+
+function drawGameOver() {
+  drawBg();
+  drawFloor();
+  drawParticles();
+
+  ctx.textAlign = 'center';
+  ctx.font = 'bold 24px "Courier New"';
+  ctx.fillStyle = C_DEAD;
+  ctx.shadowColor = C_DEAD;
+  ctx.shadowBlur = 12;
+  ctx.fillText('GAME OVER', W / 2, H / 2 - 18);
+  ctx.shadowBlur = 0;
+
+  ctx.font = '13px "Courier New"';
+  ctx.fillStyle = C_LIT;
+  ctx.fillText(`SCORE: ${score}   HI: ${hi}`, W / 2, H / 2 + 8);
+
+  ctx.font = '11px "Courier New"';
+  const blink = Math.floor(Date.now() / 500) % 2 === 0;
+  if (blink) {
+    ctx.fillStyle = C_MID;
+    ctx.fillText('ENTER でもう一度', W / 2, H / 2 + 30);
+  }
+}
+
+function drawPlay() {
+  drawBg();
+  drawFloor();
+  drawPlayer();
+  drawParticles();
+
+  // gap warning: shadow below player if about to step into gap
+  const footX  = PLAYER_COL * TILE + TILE / 2;
+  const colIdx = Math.floor((footX + scrollX) / TILE);
+  const nextSolid = colIdx >= 0 && colIdx < floor.length && floor[colIdx];
+  if (!nextSolid && onGround) {
+    ctx.fillStyle = 'rgba(255,50,50,0.15)';
+    ctx.fillRect(PLAYER_COL * TILE - 4, FLOOR_Y, TILE + 8, TILE);
+  }
+}
+
+function drawDead() {
+  drawBg();
+  drawFloor();
+  drawPlayer();
+  drawParticles();
+}
+
+function render() {
+  ctx.textAlign = 'left';
+  ctx.shadowBlur = 0;
+  switch (state) {
+    case 'title':    drawTitle();    break;
+    case 'play':     drawPlay();     break;
+    case 'dead':     drawDead();     break;
+    case 'gameover': drawGameOver(); break;
+  }
+}
+
+function updateHUD() {
+  document.getElementById('s-score').textContent = 'SCORE: ' + score;
+  document.getElementById('s-hi').textContent    = 'HI: ' + hi;
+  const h = '♥'.repeat(lives) + '♡'.repeat(Math.max(0, 3 - lives));
+  document.getElementById('s-lives').textContent = 'LIFE: ' + h;
+}
+
+// --- loop ---
+function loop() {
+  update();
+  render();
+  requestAnimationFrame(loop);
+}
+
+updateHUD();
+loop();
+</script>
 </body>
 </html>
